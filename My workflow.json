@@ -1,0 +1,167 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-inquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4812a8d0-a369-41a3-a213-6d5955ae24bd",
+      "name": "Webhook",
+      "webhookId": "c3eff32f-1a35-4b8c-9013-d01156597d97"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}",
+        "options": {
+          "systemMessage": "You are an e-commerce customer support assistant. Help users check their order details using the available tools. Always retrieve accurate details from the database before answering."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "584f91d1-ed48-4e58-b158-8b311a763aaa",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "e05755d9-0b0e-4e5b-ae70-f913ccf9ed22",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PEv92im1SdAjLjCy",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up customer order details like order_status and order_total from the database using order_id or customer_email.",
+        "documentId": {
+          "__rl": true,
+          "value": "13j9sedBttycCy2nsaEP2wa48CyAwzOtEn3PQ4SWjHD0",
+          "mode": "list",
+          "cachedResultName": "Ecom_Orders_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13j9sedBttycCy2nsaEP2wa48CyAwzOtEn3PQ4SWjHD0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13j9sedBttycCy2nsaEP2wa48CyAwzOtEn3PQ4SWjHD0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "b9701306-3656-463f-86d4-bd3c45d43f99",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vt2r3BYbywmcdmsA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "1b5e723a-c087-4b9a-aff0-3e64219cb55e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3f868770-0e5f-4cb6-a37c-d521c4cbf2a4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bc505299b4caa5c867a768a7f8f01b65972ff0de9da8147541997aff817d92f7"
+  },
+  "nodeGroups": [],
+  "id": "Svkyu5BBJusqMmlO",
+  "tags": []
+}
